@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Luxury Gold Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0c0904;
+      --gold: #c9a84c;
+      --gold-light: #e8c97e;
+      --gold-dark: #8a6a20;
+      --ivory: #f7f3ec;
+      --text: #d4af6a;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ivory);
+      font-family: 'EB Garamond', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Gold texture overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 0% 100%, rgba(201,168,76,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 40% at 100% 50%, rgba(201,168,76,0.06) 0%, transparent 50%);
+    }
+
+    /* Diamond pattern overlay */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(201,168,76,0.03) 0px,
+        rgba(201,168,76,0.03) 1px,
+        transparent 1px,
+        transparent 30px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        rgba(201,168,76,0.03) 0px,
+        rgba(201,168,76,0.03) 1px,
+        transparent 1px,
+        transparent 30px
+      );
+    }
+
+    /* Top ornamental border */
+    .top-ornament {
+      position: relative; z-index: 10;
+      padding: 1rem 2rem 0;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+    }
+
+    .back-btn {
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .back-btn:hover { color: var(--gold-light); }
+
+    .ornament-line {
+      flex: 1;
+      height: 1px;
+      margin: 0 1.5rem;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .nav-brand {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    /* Grand header */
+    header {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .deco-top {
+      font-size: 1.5rem;
+      color: var(--gold);
+      letter-spacing: 0.5em;
+      margin-bottom: 1rem;
+      opacity: 0.6;
+    }
+
+    h1 {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.8rem, 5vw, 4rem);
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      line-height: 1.3;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light), var(--gold), var(--gold-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .deco-rule {
+      display: flex; align-items: center; justify-content: center;
+      gap: 1rem; margin: 1.5rem auto; max-width: 400px;
+    }
+
+    .rule-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dark)); }
+    .rule-line.rev { background: linear-gradient(90deg, var(--gold-dark), transparent); }
+    .rule-gem { color: var(--gold); font-size: 0.9rem; }
+
+    .header-sub {
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(212,175,106,0.55);
+      letter-spacing: 0.05em;
+    }
+
+    /* Gallery grid */
+    .gallery {
+      position: relative; z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 0 2rem;
+      border-top: 1px solid rgba(201,168,76,0.15);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+    }
+
+    @media (max-width: 700px) {
+      .gallery { grid-template-columns: 1fr; }
+    }
+
+    .item {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      aspect-ratio: 3/4;
+    }
+
+    .item-bg {
+      position: absolute; inset: 0;
+      transition: transform 0.6s cubic-bezier(0.23,1,0.32,1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+    }
+
+    .item:hover .item-bg { transform: scale(1.08); }
+
+    .bg1 { background: linear-gradient(160deg, #1a0a00, #3d1a00, #6a3000); }
+    .bg2 { background: linear-gradient(160deg, #0a0800, #2a2000, #4a3800); }
+    .bg3 { background: linear-gradient(160deg, #0a0200, #2a0800, #500f00); }
+    .bg4 { background: linear-gradient(160deg, #030a00, #0a2200, #1a4000); }
+    .bg5 { background: linear-gradient(160deg, #000818, #001030, #002050); }
+    .bg6 { background: linear-gradient(160deg, #120010, #2a0028, #4a0050); }
+
+    /* Gilded frame border on hover */
+    .item::before {
+      content: '';
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      border: 2px solid transparent;
+      transition: border-color 0.4s;
+    }
+
+    .item:hover::before {
+      border-color: rgba(201,168,76,0.6);
+      box-shadow: inset 0 0 30px rgba(201,168,76,0.1);
+    }
+
+    /* Corner ornaments on hover */
+    .item::after {
+      content: '';
+      position: absolute; inset: 8px; z-index: 3; pointer-events: none;
+      border: 1px solid transparent;
+      transition: border-color 0.4s;
+    }
+
+    .item:hover::after { border-color: rgba(201,168,76,0.2); }
+
+    .item-overlay {
+      position: absolute; inset: 0; z-index: 5;
+      background: linear-gradient(160deg, transparent 40%, rgba(0,0,0,0.75) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 1.75rem;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .item:hover .item-overlay { opacity: 1; }
+
+    .item-num {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+    }
+
+    .item-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ivory);
+      line-height: 1.2;
+    }
+
+    .item-year {
+      font-style: italic;
+      font-size: 0.8rem;
+      color: rgba(212,175,106,0.5);
+      margin-top: 0.3rem;
+    }
+
+    /* Gold label strip always visible at bottom */
+    .item-strip {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 4;
+      padding: 0.6rem 1.25rem;
+      background: linear-gradient(transparent, rgba(12,9,4,0.9));
+      border-top: 1px solid rgba(201,168,76,0.15);
+    }
+
+    .strip-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+    }
+
+    /* Bottom ornament */
+    footer {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+
+    .footer-ornament {
+      font-size: 1.5rem;
+      color: rgba(201,168,76,0.3);
+      letter-spacing: 0.4em;
+    }
+
+    .footer-text {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.4em;
+      color: rgba(212,175,106,0.3);
+      margin-top: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(12,9,4,0.95);
+      backdrop-filter: blur(25px);
+      align-items: center; justify-content: center;
+      flex-direction: column;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lb-frame {
+      position: relative;
+      border: 1px solid rgba(201,168,76,0.4);
+      padding: 4px;
+      width: 80vw; max-width: 550px;
+      box-shadow: 0 0 80px rgba(201,168,76,0.15), 0 30px 60px rgba(0,0,0,0.5);
+    }
+
+    .lb-frame::before {
+      content: '';
+      position: absolute; inset: 8px;
+      border: 1px solid rgba(201,168,76,0.15);
+      pointer-events: none; z-index: 1;
+    }
+
+    .lb-img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      max-height: 60vh;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 7rem;
+    }
+
+    .lb-plaque {
+      background: rgba(20,14,4,0.95);
+      border-top: 1px solid rgba(201,168,76,0.3);
+      padding: 1.25rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .lb-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+    }
+
+    .lb-close {
+      background: transparent;
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold);
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      padding: 0.4rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .lb-close:hover { background: var(--gold); color: var(--bg); }
+
+    @keyframes graceIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .lightbox.open .lb-frame { animation: graceIn 0.5s cubic-bezier(0.23,1,0.32,1) forwards; }
+  </style>
+</head>
+<body>
+  <div class="top-ornament">
+    <a href="index.html" class="back-btn">← Return</a>
+    <div class="ornament-line"></div>
+    <span class="nav-brand">Maison Lumière</span>
+    <div class="ornament-line"></div>
+    <span style="color:rgba(201,168,76,0.3);font-size:0.7rem;">Est. MMXXV</span>
+  </div>
+
+  <header>
+    <div class="deco-top">✦ ✦ ✦</div>
+    <h1>The Golden<br>Gallery</h1>
+    <div class="deco-rule">
+      <div class="rule-line"></div>
+      <span class="rule-gem">◆</span>
+      <div class="rule-line rev"></div>
+    </div>
+    <p class="header-sub">A curated collection of exceptional works</p>
+  </header>
+
+  <div class="gallery">
+    <div class="item" onclick="openLB('The Amber Throne','👑','linear-gradient(160deg,#1a0a00,#3d1a00,#6a3000)')">
+      <div class="item-bg bg1"><img src="https://i.pinimg.com/736x/66/37/65/6637652b730e23025cb2f36d28f6de6c.jpg" alt=""></div>
+      <div class="item-strip"><div class="strip-title">THE AMBER THRONE</div></div>
+      <div class="item-overlay">
+        <div class="item-num">No. I</div>
+        <div class="item-title">The Amber Throne</div>
+        <div class="item-year">Gilded Series, 2025</div>
+      </div>
+    </div>
+
+    <div class="item" onclick="openLB('Aurum Tempus','⌛','linear-gradient(160deg,#0a0800,#2a2000,#4a3800)')">
+      <div class="item-bg bg2"><img src="https://i.pinimg.com/webp85/1200x/93/fd/d3/93fdd3f3039ab7e0096717e730dd1578.webp" alt=""></div>
+      <div class="item-strip"><div class="strip-title">AURUM TEMPUS</div></div>
+      <div class="item-overlay">
+        <div class="item-num">No. II</div>
+        <div class="item-title">Aurum Tempus</div>
+        <div class="item-year">Time & Gold, 2025</div>
+      </div>
+    </div>
+
+    <div class="item" onclick="openLB('Crimson Jewel','💎','linear-gradient(160deg,#0a0200,#2a0800,#500f00)')">
+      <div class="item-bg bg3"><img src="https://i.pinimg.com/736x/bd/9b/27/bd9b278405e4dc767734b95338c3dbdb.jpg" alt=""></div>
+      <div class="item-strip"><div class="strip-title">CRIMSON JEWEL</div></div>
+      <div class="item-overlay">
+        <div class="item-num">No. III</div>
+        <div class="item-title">Crimson Jewel</div>
+        <div class="item-year">Precious Series, 2025</div>
+      </div>
+    </div>
+
+    <div class="item" onclick="openLB('Verdant Opulence','🌿','linear-gradient(160deg,#030a00,#0a2200,#1a4000)')">
+      <div class="item-bg bg4"><img src="https://i.pinimg.com/1200x/71/25/6d/71256d089e1b45dfda17c4c41b68ee0c.jpg" alt=""></div>
+      <div class="item-strip"><div class="strip-title">VERDANT OPULENCE</div></div>
+      <div class="item-overlay">
+        <div class="item-num">No. IV</div>
+        <div class="item-title">Verdant Opulence</div>
+        <div class="item-year">Botanical Gold, 2025</div>
+      </div>
+    </div>
+
+    <div class="item" onclick="openLB('Celestial Vault','🌙','linear-gradient(160deg,#000818,#001030,#002050)')">
+      <div class="item-bg bg5"><img src="https://i.pinimg.com/736x/f7/12/a1/f712a14c42d3054cea44963f665cdfbd.jpg" alt=""></div>
+      <div class="item-strip"><div class="strip-title">CELESTIAL VAULT</div></div>
+      <div class="item-overlay">
+        <div class="item-num">No. V</div>
+        <div class="item-title">Celestial Vault</div>
+        <div class="item-year">Night Series, 2025</div>
+      </div>
+    </div>
+
+    <div class="item" onclick="openLB('Violet Majesty','🔮','linear-gradient(160deg,#120010,#2a0028,#4a0050)')">
+      <div class="item-bg bg6"><img src="https://i.pinimg.com/736x/89/c1/ba/89c1ba125bea4a9a3edcecbecda7addb.jpg" alt=""></div>
+      <div class="item-strip"><div class="strip-title">VIOLET MAJESTY</div></div>
+      <div class="item-overlay">
+        <div class="item-num">No. VI</div>
+        <div class="item-title">Violet Majesty</div>
+        <div class="item-year">Royal Series, 2025</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-ornament">◆ ◇ ◆</div>
+    <div class="footer-text">Maison Lumière · The Golden Gallery · MMXXV</div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" onclick="closeLB(event)">
+    <div class="lb-frame" id="lbFrame">
+      <div class="lb-img" id="lbImg"></div>
+      <div class="lb-plaque">
+        <span class="lb-title" id="lbTitle"></span>
+        <button class="lb-close" onclick="document.getElementById('lightbox').classList.remove('open')">DISMISS</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openLB(title, icon, bg) {
+      const img = document.getElementById('lbImg');
+      img.textContent = icon;
+      img.style.background = bg;
+      document.getElementById('lbTitle').textContent = title;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLB(e) {
+      if (e.target === document.getElementById('lightbox')) {
+        document.getElementById('lightbox').classList.remove('open');
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+    });
+  </script>
+</body>
+</html>

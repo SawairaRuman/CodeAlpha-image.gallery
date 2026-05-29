@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Deep Ocean Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=Jost:wght@200;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #020d18;
+      --deep: #001525;
+      --teal: #0a9396;
+      --aqua: #94d2bd;
+      --foam: #e9f5f0;
+      --gold: #e9c46a;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--foam);
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated water ripple background */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 120% 60% at 50% 0%, rgba(10,147,150,0.2) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 40% at 20% 100%, rgba(0,84,107,0.3) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 50% at 80% 60%, rgba(5,82,105,0.2) 0%, transparent 50%);
+      pointer-events: none; z-index: 0;
+      animation: oceanPulse 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes oceanPulse {
+      from { opacity: 0.7; transform: scale(1); }
+      to { opacity: 1; transform: scale(1.03); }
+    }
+
+    /* Wave lines */
+    body::after {
+      content: '';
+      position: fixed; bottom: 0; left: 0; right: 0; height: 300px;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 30px,
+        rgba(10,147,150,0.04) 30px,
+        rgba(10,147,150,0.04) 31px
+      );
+      pointer-events: none; z-index: 0;
+    }
+
+    nav {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.5rem 2.5rem;
+      border-bottom: 1px solid rgba(148,210,189,0.15);
+    }
+
+    .back-btn {
+      color: var(--aqua);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      transition: color 0.3s;
+    }
+
+    .back-btn:hover { color: var(--foam); }
+
+    .nav-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      letter-spacing: 0.3em;
+      color: var(--aqua);
+      font-weight: 300;
+    }
+
+    header {
+      position: relative; z-index: 10;
+      padding: 4rem 2.5rem 3rem;
+    }
+
+    .header-pre {
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 0.95;
+      color: var(--foam);
+    }
+
+    h1 strong {
+      font-weight: 600;
+      color: var(--aqua);
+      font-style: normal;
+    }
+
+    .wave-divider {
+      margin: 2rem 0;
+      overflow: hidden;
+      height: 30px;
+    }
+
+    .wave-divider svg {
+      width: 100%; height: 30px;
+      animation: waveDrift 4s ease-in-out infinite;
+    }
+
+    @keyframes waveDrift {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-20px); }
+    }
+
+    /* Masonry layout */
+    .gallery {
+      position: relative; z-index: 10;
+      columns: 3 280px;
+      column-gap: 1.25rem;
+      padding: 0 2.5rem 5rem;
+    }
+
+    .item {
+      break-inside: avoid;
+      margin-bottom: 1.25rem;
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.23,1,0.32,1);
+    }
+
+    .item:hover { transform: translateY(-5px); }
+
+    .img-block {
+      width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      font-size: 4rem;
+    }
+.img-block img{
+  width:500px;
+  height:500px;
+}
+    /* Varying heights for masonry effect */
+    .item:nth-child(1) .img-block { height: 260px; background: linear-gradient(160deg, #001a2e, #005f73, #0a9396); }
+    .item:nth-child(2) .img-block { height: 340px; background: linear-gradient(160deg, #002030, #007090, #00b4d8); }
+    .item:nth-child(3) .img-block { height: 200px; background: linear-gradient(160deg, #001525, #003d55, #0077b6); }
+    .item:nth-child(4) .img-block { height: 300px; background: linear-gradient(160deg, #00161e, #004e5e, #48cae4); }
+    .item:nth-child(5) .img-block { height: 220px; background: linear-gradient(160deg, #001020, #00304a, #0096c7); }
+    .item:nth-child(6) .img-block { height: 380px; background: linear-gradient(160deg, #001a1a, #005555, #00b4b4); }
+    .item:nth-child(7) .img-block { height: 240px; background: linear-gradient(160deg, #001828, #004060, #0088aa); }
+    .item:nth-child(8) .img-block { height: 290px; background: linear-gradient(160deg, #001020, #00264a, #90e0ef); }
+
+    /* Bubble particles */
+    .img-block::before {
+      content: '';
+      position: absolute;
+      width: 100%; height: 100%;
+      background-image:
+        radial-gradient(circle 4px at 20% 80%, rgba(148,210,189,0.4) 0%, transparent 50%),
+        radial-gradient(circle 3px at 70% 60%, rgba(148,210,189,0.3) 0%, transparent 50%),
+        radial-gradient(circle 6px at 45% 30%, rgba(148,210,189,0.2) 0%, transparent 50%),
+        radial-gradient(circle 2px at 85% 20%, rgba(148,210,189,0.4) 0%, transparent 50%);
+      animation: bubbleRise 6s ease-in-out infinite;
+    }
+
+    @keyframes bubbleRise {
+      0%, 100% { transform: translateY(0); opacity: 0.6; }
+      50% { transform: translateY(-10px); opacity: 1; }
+    }
+
+    .item-info {
+      padding: 1rem 1.25rem;
+      background: rgba(0, 21, 37, 0.8);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid rgba(148, 210, 189, 0.15);
+    }
+
+    .item-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--aqua);
+      letter-spacing: 0.05em;
+    }
+
+    .item-sub {
+      font-size: 0.7rem;
+      color: rgba(233,245,240,0.4);
+      letter-spacing: 0.15em;
+      margin-top: 0.2rem;
+      text-transform: uppercase;
+    }
+
+    /* Depth overlay on hover */
+    .item::before {
+      content: '';
+      position: absolute; inset: 0; z-index: 2;
+      background: linear-gradient(160deg, rgba(10,147,150,0.2), rgba(0,21,37,0.4));
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+    }
+
+    .item:hover::before { opacity: 1; }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(2,13,24,0.95);
+      backdrop-filter: blur(30px);
+      align-items: center; justify-content: center;
+      flex-direction: column;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lb-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      width: 80vw; max-width: 650px;
+      border: 1px solid rgba(148, 210, 189, 0.3);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 60px rgba(10,147,150,0.15);
+    }
+
+    .lb-img {
+      width: 100%; height: 400px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6rem;
+    }
+
+    .lb-footer {
+      padding: 1.25rem 1.5rem;
+      background: var(--deep);
+      border-top: 1px solid rgba(148,210,189,0.15);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .lb-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-style: italic;
+      color: var(--aqua);
+    }
+
+    .lb-close {
+      background: transparent;
+      border: 1px solid rgba(148,210,189,0.3);
+      color: var(--aqua);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    .lb-close:hover { background: var(--teal); color: var(--foam); border-color: var(--teal); }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .lightbox.open .lb-wrap { animation: riseIn 0.5s cubic-bezier(0.23,1,0.32,1) forwards; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="back-btn">← BACK TO COLLECTION</a>
+    <span class="nav-brand">DEEP OCEAN GALLERY</span>
+    <span></span>
+  </nav>
+
+  <header>
+    <div class="header-pre">Theme 02 — Aquatic Series</div>
+    <h1>Deep<br><strong>Ocean</strong></h1>
+    <div class="wave-divider">
+      <svg viewBox="0 0 1200 30" preserveAspectRatio="none">
+        <path d="M0,15 C200,0 400,30 600,15 C800,0 1000,30 1200,15" stroke="rgba(10,147,150,0.4)" stroke-width="1.5" fill="none"/>
+        <path d="M0,20 C150,5 350,35 550,20 C750,5 950,35 1200,20" stroke="rgba(148,210,189,0.2)" stroke-width="1" fill="none"/>
+      </svg>
+    </div>
+  </header>
+
+  <div class="gallery" id="gallery">
+    <div class="item" onclick="openLB('Abyssal Light', '🐠', 'linear-gradient(160deg,#001a2e,#005f73,#0a9396)')">
+      <div class="img-block"><img src="https://i.pinimg.com/736x/1f/12/07/1f1207fdca6e685c6e77e2851ff0ea99.jpg" alt=""></div>
+      <div class="item-info"><div class="item-title">Abyssal Light</div><div class="item-sub">Depth · 3200m</div></div>
+    </div>
+    <div class="item" onclick="openLB('Coral Dreams', '🪸', 'linear-gradient(160deg,#002030,#007090,#00b4d8)')">
+      <div class="img-block"><img src="https://i.pinimg.com/webp85/1200x/55/1d/85/551d8528227d310edcced6ffcdb0ea7d.webp" alt=""></div>
+      <div class="item-info"><div class="item-title">Coral Dreams</div><div class="item-sub">Reef · Shallow</div></div>
+    </div>
+    <div class="item" onclick="openLB('Current Flow', '🌊', 'linear-gradient(160deg,#001525,#003d55,#0077b6)')">
+      <div class="img-block"><img src="https://i.pinimg.com/736x/0b/34/f6/0b34f6a45634385cc30f04d48fb1a746.jpg" alt=""></div>
+      <div class="item-info"><div class="item-title">Current Flow</div><div class="item-sub">Pacific · Storm</div></div>
+    </div>
+    <div class="item" onclick="openLB('Jellyfish Waltz', '🪼', 'linear-gradient(160deg,#00161e,#004e5e,#48cae4)')">
+      <div class="img-block"><img src="https://i.pinimg.com/webp85/736x/36/5e/46/365e46c5c2a0d298f34b446a3f64ac85.webp" alt=""></div>
+      <div class="item-info"><div class="item-title">Jellyfish Waltz</div><div class="item-sub">Bioluminescent</div></div>
+    </div>
+    <div class="item" onclick="openLB('Tidal Silence', '🐋', 'linear-gradient(160deg,#001020,#00304a,#0096c7)')">
+      <div class="img-block"><img src="https://i.pinimg.com/736x/a3/43/56/a34356bc474efbac876ec255bd0a6190.jpg" alt=""></div>
+      <div class="item-info"><div class="item-title">Tidal Silence</div><div class="item-sub">Migration · Arctic</div></div>
+    </div>
+    <div class="item" onclick="openLB('Kelp Forest', '🌿', 'linear-gradient(160deg,#001a1a,#005555,#00b4b4)')">
+      <div class="img-block"><img src="https://i.pinimg.com/736x/7d/e6/65/7de665c4626a82bf0d61655e2dba9d03.jpg" alt=""></div>
+      <div class="item-info"><div class="item-title">Kelp Forest</div><div class="item-sub">California Coast</div></div>
+    </div>
+    <div class="item" onclick="openLB('Blue Horizon', '🔵', 'linear-gradient(160deg,#001828,#004060,#0088aa)')">
+      <div class="img-block"><img src="https://i.pinimg.com/webp85/736x/d6/0f/fb/d60ffb4cd9b7ad283aeaef848b946183.webp" alt=""></div>
+      <div class="item-info"><div class="item-title">Blue Horizon</div><div class="item-sub">Open Water · Dawn</div></div>
+    </div>
+    <div class="item" onclick="openLB('Pearl Diver', '🦪', 'linear-gradient(160deg,#001020,#00264a,#90e0ef)')">
+      <div class="img-block"><img src="https://i.pinimg.com/webp85/1200x/d3/68/78/d36878f88452de78ee9bf6a1c1e2918c.webp" alt=""></div>
+      <div class="item-info"><div class="item-title">Pearl Diver</div><div class="item-sub">Gulf · Tradition</div></div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLB(event)">
+    <div class="lb-wrap" id="lbWrap">
+      <div class="lb-img" id="lbImg"></div>
+      <div class="lb-footer">
+        <span class="lb-title" id="lbTitle"></span>
+        <button class="lb-close" onclick="closeLB({target:document.getElementById('lightbox')})">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openLB(title, icon, bg) {
+      const img = document.getElementById('lbImg');
+      img.textContent = icon;
+      img.style.background = bg;
+      img.style.fontSize = '7rem';
+      document.getElementById('lbTitle').textContent = title;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLB(e) {
+      if (e.target === document.getElementById('lightbox') || e.target === e.currentTarget) {
+        document.getElementById('lightbox').classList.remove('open');
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+    });
+  </script>
+</body>
+</html>

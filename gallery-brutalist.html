@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Brutalist Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;700&family=Unbounded:wght@900&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #000;
+      --white: #fff;
+      --off: #f2f0ec;
+      --yellow: #ffe600;
+      --red: #ff0000;
+    }
+
+    body {
+      background: var(--white);
+      color: var(--black);
+      font-family: 'IBM Plex Mono', monospace;
+      min-height: 100vh;
+    }
+
+    /* Bold top bar */
+    .top-bar {
+      background: var(--black);
+      color: var(--white);
+      padding: 0.6rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+    }
+
+    .ticker {
+      display: flex; gap: 3rem;
+      white-space: nowrap;
+    }
+
+    .back-btn {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 0.2rem 0.6rem;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .back-btn:hover { background: var(--white); color: var(--black); }
+
+    /* Massive header */
+    .hero {
+      border-bottom: 4px solid var(--black);
+      padding: 2rem 2rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-meta {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      margin-bottom: 1rem;
+      color: #555;
+    }
+
+    h1 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(3rem, 12vw, 10rem);
+      font-weight: 900;
+      line-height: 0.85;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      position: relative;
+    }
+
+    .h1-outline {
+      -webkit-text-stroke: 3px var(--black);
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-bottom {
+      display: flex; justify-content: space-between;
+      align-items: flex-end;
+      padding: 1rem 0;
+      border-top: 2px solid var(--black);
+      margin-top: 1rem;
+    }
+
+    .hero-desc {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 300;
+      max-width: 400px;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    .issue-num {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--black);
+      line-height: 1;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex; gap: 0; border-bottom: 2px solid var(--black);
+    }
+
+    .ctrl-btn {
+      padding: 0.8rem 1.5rem;
+      border: none; border-right: 2px solid var(--black);
+      background: transparent;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .ctrl-btn:hover,
+    .ctrl-btn.active { background: var(--black); color: var(--white); }
+
+    /* Main gallery area */
+    .gallery-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border-left: 2px solid var(--black);
+    }
+
+    .gallery-item {
+      border-right: 2px solid var(--black);
+      border-bottom: 2px solid var(--black);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+
+    .gallery-item:hover { transform: scale(1.01); z-index: 5; }
+
+    /* Special sized items */
+    .gallery-item.wide { grid-column: span 2; }
+    .gallery-item.tall { grid-row: span 2; }
+
+    .img-block {
+      width: 100%; height: 220px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+      position: relative;
+      filter: grayscale(0.7) contrast(1.1);
+      transition: filter 0.3s;
+    }
+
+    .gallery-item:hover .img-block { filter: grayscale(0) contrast(1.2); }
+
+    .gallery-item.tall .img-block { height: 460px; }
+    .gallery-item.wide .img-block { height: 220px; }
+
+    .i1 { background: linear-gradient(135deg, #111, #444, #777); }
+    .i2 { background: linear-gradient(135deg, #222, #555, #999, #bbb); }
+    .i3 { background: linear-gradient(135deg, #000, #333, #666); }
+    .i4 { background: linear-gradient(135deg, #1a1a00, #555500, #aaaa00); }
+    .i5 { background: linear-gradient(135deg, #000, #222, #444, #666, #999); }
+    .i6 { background: linear-gradient(135deg, #330000, #660000, #990000, #cc3333); }
+    .i7 { background: linear-gradient(135deg, #0a0a0a, #2a2a2a, #555, #888); }
+
+    /* Overlay on hover */
+    .img-overlay {
+      position: absolute; inset: 0;
+      background: var(--yellow);
+      mix-blend-mode: multiply;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .gallery-item:hover .img-overlay { opacity: 0.15; }
+
+    .item-info {
+      padding: 0.75rem 1rem;
+      border-top: 2px solid var(--black);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .item-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      font-weight: 900;
+    }
+
+    .item-num {
+      font-size: 0.65rem;
+      color: #888;
+    }
+
+    /* Big number sticker */
+    .sticker {
+      position: absolute;
+      top: -8px; right: -8px;
+      background: var(--yellow);
+      width: 50px; height: 50px;
+      border: 2px solid var(--black);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 900;
+      transform: rotate(8deg);
+      z-index: 5;
+    }
+
+    .sticker.red { background: var(--red); color: var(--white); }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0,0,0,0.9);
+      align-items: center; justify-content: center;
+      flex-direction: column;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lb-box {
+      background: var(--white);
+      border: 4px solid var(--black);
+      width: 80vw; max-width: 700px;
+    }
+
+    .lb-header {
+      background: var(--black);
+      color: var(--white);
+      padding: 0.75rem 1rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Unbounded', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+
+    .lb-close {
+      background: var(--yellow);
+      border: none;
+      color: var(--black);
+      font-family: 'Unbounded', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 900;
+      padding: 0.3rem 0.75rem;
+      cursor: pointer;
+    }
+
+    .lb-img {
+      width: 100%; height: 360px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8rem;
+    }
+
+    .lb-footer {
+      padding: 1rem;
+      border-top: 2px solid var(--black);
+      font-size: 0.75rem;
+      color: #555;
+    }
+
+    @keyframes snapIn {
+      from { transform: translateY(-20px) rotate(-1deg); opacity: 0; }
+      to { transform: translateY(0) rotate(0); opacity: 1; }
+    }
+
+    .lightbox.open .lb-box { animation: snapIn 0.25s ease forwards; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">← BACK</a>
+    <div class="ticker">
+      <span>BRUTALIST GALLERY — ISSUE №04</span>
+      <span>RAW / UNFILTERED / HONEST</span>
+      <span>FORM FOLLOWS FUNCTION</span>
+    </div>
+    <span>2025</span>
+  </div>
+
+  <div class="hero">
+    <div class="hero-meta">THEME 04 — BRUTALIST EDITORIAL</div>
+    <h1>
+      BRUT<span class="h1-outline">AL</span><br>
+      IST
+    </h1>
+    <div class="hero-bottom">
+      <p class="hero-desc">Raw typography. Uncompromising grids. No decoration for its own sake. Every element earns its place.</p>
+      <div class="issue-num">04</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn active">ALL IMAGES</button>
+    <button class="ctrl-btn">ARCHITECTURE</button>
+    <button class="ctrl-btn">PORTRAIT</button>
+    <button class="ctrl-btn">ABSTRACT</button>
+    <button class="ctrl-btn" style="border-right:none; margin-left:auto">GRID ///</button>
+  </div>
+
+  <div class="gallery-wrap">
+    <div class="gallery-item tall" onclick="openLB('CONCRETE MASS', '🏗️', 'linear-gradient(135deg,#111,#444,#777)')">
+      <div class="img-block i1"><img src="https://i.pinimg.com/webp85/736x/42/6a/d4/426ad463ababc81f796afa03a440d14a.webp" alt=""><div class="img-overlay"></div></div>
+      <div class="img-block i1" style="height:240px"><img src="https://i.pinimg.com/736x/f6/9b/a8/f69ba8fbed140fa73609713ab5bbfa8b.jpg" alt=""><div class="img-overlay"></div></div>
+      <div class="item-info"><span class="item-title">CONCRETE MASS</span><span class="item-num">001</span></div>
+      <div class="sticker">01</div>
+    </div>
+
+    <div class="gallery-item" onclick="openLB('VOID FACE', '😶', 'linear-gradient(135deg,#222,#555,#999,#bbb)')">
+      <div class="img-block i2"><img src="https://i.pinimg.com/736x/06/aa/37/06aa376fe9a9b3bc22e0b57bdbf50377.jpg" alt=""><div class="img-overlay"></div></div>
+      <div class="item-info"><span class="item-title">VOID FACE</span><span class="item-num">002</span></div>
+    </div>
+
+    <div class="gallery-item" onclick="openLB('DARK MATTER', '⬛', 'linear-gradient(135deg,#000,#333,#666)')">
+      <div class="img-block i3"><img src="https://i.pinimg.com/736x/84/35/24/843524aaeb0145624362456f6f75b29c.jpg" alt=""><div class="img-overlay"></div></div>
+      <div class="item-info"><span class="item-title">DARK MATTER</span><span class="item-num">003</span></div>
+      <div class="sticker red">NEW</div>
+    </div>
+
+    <div class="gallery-item wide" onclick="openLB('YELLOW MANIFESTO', '⚠️', 'linear-gradient(135deg,#1a1a00,#555500,#aaaa00)')">
+      <div class="img-block i4" style="height:200px"><img src="https://i.pinimg.com/webp85/1200x/48/80/c6/4880c6305cba8f41517c23fb5345f908.webp" alt=""><div class="img-overlay"></div></div>
+      <div class="item-info"><span class="item-title">YELLOW MANIFESTO</span><span class="item-num">004</span></div>
+    </div>
+
+    <div class="gallery-item" onclick="openLB('GREY STUDY', '🔳', 'linear-gradient(135deg,#000,#222,#444,#666,#999)')">
+      <div class="img-block i5"><img src="https://i.pinimg.com/736x/5e/c5/a6/5ec5a67c49658c248ce2a6fd6c901f1b.jpg" alt=""><div class="img-overlay"></div></div>
+      <div class="item-info"><span class="item-title">GREY STUDY</span><span class="item-num">005</span></div>
+    </div>
+
+    <div class="gallery-item" onclick="openLB('RED SIGNAL', '🔴', 'linear-gradient(135deg,#330000,#660000,#990000,#cc3333)')">
+      <div class="img-block i6"><img src="https://i.pinimg.com/webp85/1200x/b3/8c/8a/b38c8a68a4695d2966831fd50e2f5cc7.webp" alt=""><div class="img-overlay"></div></div>
+      <div class="item-info"><span class="item-title">RED SIGNAL</span><span class="item-num">006</span></div>
+    </div>
+
+    <div class="gallery-item" onclick="openLB('SHADOW BOX', '📦', 'linear-gradient(135deg,#0a0a0a,#2a2a2a,#555,#888)')">
+      <div class="img-block i7"><img src="https://i.pinimg.com/736x/5b/7b/f0/5b7bf0ed511983ba5a4e15abc7f4b843.jpg" alt=""><div class="img-overlay"></div></div>
+      <div class="item-info"><span class="item-title">SHADOW BOX</span><span class="item-num">007</span></div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLB(event)">
+    <div class="lb-box" id="lbBox">
+      <div class="lb-header">
+        <span id="lbTitle">TITLE</span>
+        <button class="lb-close" onclick="document.getElementById('lightbox').classList.remove('open')">✕ CLOSE</button>
+      </div>
+      <div class="lb-img" id="lbImg"></div>
+      <div class="lb-footer">RAW / UNCOMPRESSED / ORIGINAL — BRUTALIST EDITORIAL</div>
+    </div>
+  </div>
+
+  <script>
+    function openLB(title, icon, bg) {
+      document.getElementById('lbTitle').textContent = title;
+      const img = document.getElementById('lbImg');
+      img.textContent = icon;
+      img.style.background = bg;
+      img.style.fontSize = '8rem';
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLB(e) {
+      if (e.target === document.getElementById('lightbox')) {
+        document.getElementById('lightbox').classList.remove('open');
+      }
+    }
+
+    document.querySelectorAll('.ctrl-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+    });
+  </script>
+</body>
+</html>

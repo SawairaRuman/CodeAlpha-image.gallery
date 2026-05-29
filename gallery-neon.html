@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Neon Noir Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #050510;
+      --neon-pink: #ff2d78;
+      --neon-cyan: #00f5ff;
+      --neon-purple: #bf00ff;
+      --grid-line: rgba(0, 245, 255, 0.08);
+      --text: #e0e0ff;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridScroll 8s linear infinite;
+      pointer-events: none; z-index: 0;
+    }
+
+    @keyframes gridScroll {
+      from { background-position: 0 0; }
+      to { background-position: 0 60px; }
+    }
+
+    /* Radial glow at top */
+    body::after {
+      content: '';
+      position: fixed; top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 500px;
+      background: radial-gradient(ellipse, rgba(191,0,255,0.15) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    nav {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid rgba(0, 245, 255, 0.15);
+    }
+
+    .back-btn {
+      color: var(--neon-cyan);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      display: flex; align-items: center; gap: 0.5rem;
+      transition: text-shadow 0.3s;
+    }
+    .back-btn:hover { text-shadow: 0 0 12px var(--neon-cyan); }
+
+    .nav-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      color: var(--neon-pink);
+      text-shadow: 0 0 15px var(--neon-pink);
+    }
+
+    .nav-status {
+      font-size: 0.7rem;
+      color: rgba(0, 245, 255, 0.5);
+    }
+
+    header {
+      position: relative; z-index: 10;
+      padding: 3rem 2rem 2rem;
+      text-align: center;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2rem, 7vw, 5rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink), var(--neon-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 30px rgba(0,245,255,0.4));
+    }
+
+    .scan-line {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+      margin: 1.5rem 0;
+      animation: scanPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scanPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    .filter-bar {
+      position: relative; z-index: 10;
+      display: flex; gap: 0.5rem; justify-content: center;
+      flex-wrap: wrap; padding: 0 2rem 2rem;
+    }
+
+    .filter-btn {
+      padding: 0.4rem 1.2rem;
+      border: 1px solid rgba(0, 245, 255, 0.3);
+      background: transparent;
+      color: var(--neon-cyan);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: rgba(0, 245, 255, 0.1);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 15px rgba(0,245,255,0.3), inset 0 0 15px rgba(0,245,255,0.05);
+    }
+
+    .gallery {
+      position: relative; z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2px;
+      padding: 0 2rem 4rem;
+    }
+
+    .item {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      cursor: pointer;
+      group: true;
+    }
+
+    .item-inner {
+      width: 100%; height: 100%;
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.23,1,0.32,1);
+    }
+
+    .item:hover .item-inner { transform: scale(1.05); }
+
+    .img-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      position: relative;
+    }
+.img-placeholder img{
+  width:400px;
+  height: 500px;
+}
+    /* Unique gradient combos */
+    .item:nth-child(1) .img-placeholder { background: linear-gradient(135deg, #0a0a2e, #1a0050, #3d0070, #7b00ff); }
+    .item:nth-child(2) .img-placeholder { background: linear-gradient(135deg, #001a2e, #003355, #006699, #00ccff); }
+    .item:nth-child(3) .img-placeholder { background: linear-gradient(135deg, #1a0010, #440030, #880055, #ff0088); }
+    .item:nth-child(4) .img-placeholder { background: linear-gradient(135deg, #001a1a, #003333, #006655, #00ff99); }
+    .item:nth-child(5) .img-placeholder { background: linear-gradient(135deg, #1a1a00, #333300, #666600, #cccc00); }
+    .item:nth-child(6) .img-placeholder { background: linear-gradient(135deg, #1a0a00, #3d1a00, #7a3300, #ff6600); }
+    .item:nth-child(7) .img-placeholder { background: linear-gradient(135deg, #0a001a, #1a0044, #3d0088, #9900ff); }
+    .item:nth-child(8) .img-placeholder { background: linear-gradient(135deg, #001a00, #003300, #006600, #00ff00); }
+    .item:nth-child(9) .img-placeholder { background: linear-gradient(135deg, #1a0000, #440000, #880000, #ff0000); }
+
+    .img-icon {
+      font-size: 3rem;
+      opacity: 0.2;
+    }
+
+    /* Scanline effect on each card */
+    .img-placeholder::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.1) 2px,
+        rgba(0,0,0,0.1) 4px
+      );
+      pointer-events: none;
+    }
+
+    .item-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,245,255,0.0), rgba(255,45,120,0.0));
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.25rem;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .item:hover .item-overlay {
+      opacity: 1;
+      background: linear-gradient(135deg, rgba(0,245,255,0.15), rgba(255,45,120,0.15));
+    }
+
+    /* Neon border on hover */
+    .item::after {
+      content: '';
+      position: absolute; inset: 0;
+      border: 1px solid transparent;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      pointer-events: none; z-index: 5;
+    }
+
+    .item:hover::after {
+      border-color: var(--neon-cyan);
+      box-shadow: inset 0 0 20px rgba(0,245,255,0.1), 0 0 20px rgba(0,245,255,0.2);
+    }
+
+    .item-num {
+      font-size: 0.65rem;
+      color: var(--neon-cyan);
+      letter-spacing: 0.2em;
+      margin-bottom: 0.25rem;
+    }
+
+    .item-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      color: #fff;
+      text-shadow: 0 0 10px var(--neon-pink);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(5,5,16,0.95);
+      backdrop-filter: blur(20px);
+      align-items: center; justify-content: center;
+      flex-direction: column;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lb-content {
+      position: relative;
+      width: 80vw; max-width: 700px;
+      aspect-ratio: 1;
+      border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 60px rgba(0,245,255,0.3);
+    }
+
+    .lb-img {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 5rem;
+    }
+
+    .lb-close {
+      position: absolute; top: -50px; right: 0;
+      background: transparent;
+      border: 1px solid var(--neon-pink);
+      color: var(--neon-pink);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      letter-spacing: 0.2em;
+      transition: all 0.3s;
+    }
+
+    .lb-close:hover { background: var(--neon-pink); color: #000; }
+
+    .lb-caption {
+      margin-top: 1.5rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      color: var(--neon-cyan);
+      letter-spacing: 0.3em;
+      text-shadow: 0 0 15px var(--neon-cyan);
+    }
+
+    /* Corner brackets on lightbox */
+    .lb-content::before,
+    .lb-content::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: var(--neon-pink);
+      border-style: solid;
+    }
+
+    .lb-content::before {
+      top: -2px; left: -2px;
+      border-width: 2px 0 0 2px;
+    }
+
+    .lb-content::after {
+      bottom: -2px; right: -2px;
+      border-width: 0 2px 2px 0;
+    }
+
+    @keyframes flickerIn {
+      0% { opacity: 0; transform: scale(0.95); }
+      30% { opacity: 0.5; }
+      60% { opacity: 0.2; }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .lightbox.open .lb-content { animation: flickerIn 0.4s ease forwards; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="back-btn">← BACK</a>
+    <span class="nav-title">// NEON NOIR GALLERY //</span>
+    <span class="nav-status">SYS.ONLINE</span>
+  </nav>
+
+  <header>
+    <h1>NEON NOIR</h1>
+    <div class="scan-line"></div>
+  </header>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterItems('all', this)">ALL</button>
+    <button class="filter-btn" onclick="filterItems('cyber', this)">CYBER</button>
+    <button class="filter-btn" onclick="filterItems('glitch', this)">GLITCH</button>
+    <button class="filter-btn" onclick="filterItems('void', this)">VOID</button>
+  </div>
+
+  <div class="gallery" id="gallery">
+    <div class="item" data-cat="cyber" onclick="openLB('01','CYBER BLOOM','🔮')">
+      <div class="item-inner">
+        <div class="img-placeholder"><img src="https://i.pinimg.com/736x/10/f1/ad/10f1ad99a7c1f42e535dd364fca9d374.jpg" alt=""></div>
+        <div class="item-overlay">
+          <div class="item-num">IMG_001</div>
+          <div class="item-name">CYBER BLOOM</div>
+        </div>
+      </div>
+    </div>
+    <div class="item" data-cat="void" onclick="openLB('02','DEEP VOID','🌌')">
+      <div class="item-inner">
+        <div class="img-placeholder"><img src="https://i.pinimg.com/736x/6e/2b/15/6e2b15ed2d0df0e3c30ff3fc3c0028c3.jpg" alt=""></div>
+        <div class="item-overlay">
+          <div class="item-num">IMG_002</div>
+          <div class="item-name">DEEP VOID</div>
+        </div>
+      </div>
+    </div>
+    <div class="item" data-cat="glitch" onclick="openLB('03','GLITCH PULSE','⚡')">
+      <div class="item-inner">
+        <div class="img-placeholder"><img src="https://i.pinimg.com/736x/d2/bc/e4/d2bce4918cd590d62ad6f172ac80b660.jpg" alt=""></div>
+        <div class="item-overlay">
+          <div class="item-num">IMG_003</div>
+          <div class="item-name">GLITCH PULSE</div>
+        </div>
+      </div>
+    </div>
+    <div class="item" data-cat="cyber" onclick="openLB('04','MATRIX RAIN','💻')">
+      <div class="item-inner">
+        <div class="img-placeholder"><img src="https://i.pinimg.com/736x/3a/d1/4d/3ad14d6929ced0eb92769024198072e1.jpg" alt=""></div>
+        <div class="item-overlay">
+          <div class="item-num">IMG_004</div>
+          <div class="item-name">MATRIX RAIN</div>
+        </div>
+      </div>
+    </div>
+    <div class="item" data-cat="void" onclick="openLB('05','NEBULA CORE','🌠')">
+      <div class="item-inner">
+        <div class="img-placeholder"><img src="https://i.pinimg.com/webp85/1200x/36/ad/90/36ad905be05761f26b5e82e034be6ba5.webp" alt=""></div>
+        <div class="item-overlay">
+          <div class="item-num">IMG_005</div>
+          <div class="item-name">NEBULA CORE</div>
+        </div>
+      </div>
+    </div>
+    <div class="item" data-cat="glitch" onclick="openLB('06','DATA STREAM','🔥')">
+      <div class="item-inner">
+        <div class="img-placeholder"><img src="https://i.pinimg.com/webp85/1200x/ac/8e/f2/ac8ef2ef33f2eb880e61be6b563d7942.webp" alt=""></div>
+        <div class="item-overlay">
+          <div class="item-num">IMG_006</div>
+          <div class="item-name">DATA STREAM</div>
+        </div>
+      </div>
+    </div>
+    <div class="item" data-cat="cyber" onclick="openLB('07','HYPER LINK','🔷')">
+      <div class="item-inner">
+        <div class="img-placeholder"><img src="https://i.pinimg.com/webp85/736x/38/33/89/3833892a68140029f6c4302a2c714c77.webp" alt=""></div>
+        <div class="item-overlay">
+          <div class="item-num">IMG_007</div>
+          <div class="item-name">HYPER LINK</div>
+        </div>
+      </div>
+    </div>
+    <div class="item" data-cat="void" onclick="openLB('08','EMERALD SYS','💚')">
+      <div class="item-inner">
+        <div class="img-placeholder"><img src="https://i.pinimg.com/webp85/736x/fe/d1/61/fed16147108e988c6dacbb1a9408b605.webp" alt=""></div>
+        <div class="item-overlay">
+          <div class="item-num">IMG_008</div>
+          <div class="item-name">EMERALD SYS</div>
+        </div>
+      </div>
+    </div>
+    <div class="item" data-cat="glitch" onclick="openLB('09','RED SECTOR','❤️‍🔥')">
+      <div class="item-inner">
+        <div class="img-placeholder"><img src="https://i.pinimg.com/webp85/1200x/04/31/d5/0431d50dbee7e5296ae98e21cb8e519f.webp" alt=""></div>
+        <div class="item-overlay">
+          <div class="item-num">IMG_009</div>
+          <div class="item-name">RED SECTOR</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLB(event)">
+    <div class="lb-content" id="lbContent">
+      <button class="lb-close" onclick="closeLB()">[ CLOSE ]</button>
+      <div class="lb-img" id="lbImg"></div>
+    </div>
+    <div class="lb-caption" id="lbCaption"></div>
+  </div>
+
+  <script>
+    function filterItems(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.item').forEach(item => {
+        if (cat === 'all' || item.dataset.cat === cat) {
+          item.style.display = 'block';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+
+    function openLB(num, name, icon) {
+      document.getElementById('lbImg').textContent = icon;
+      document.getElementById('lbImg').style.background = 'linear-gradient(135deg, #0a0a2e, #3d0070)';
+      document.getElementById('lbCaption').textContent = `IMG_${num.padStart(3,'0')} — ${name}`;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLB(e) {
+      if (!e || e.target === document.getElementById('lightbox') || e.target.classList.contains('lb-close')) {
+        document.getElementById('lightbox').classList.remove('open');
+      }
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLB({target: document.getElementById('lightbox')}); });
+  </script>
+</body>
+</html>
